@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Моя библиотека - LibroID" />
+    <title>Моя библиотека - LibroID</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #64a19d;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-light: #ffffff;
+            --text-muted: #cccccc;
+            --accent-green: #28a745;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .library-wrapper {
+            display: flex;
+            height: 100vh;
+            padding-bottom: 60px;
+        }
+        
+        /* Боковая панель */
+        .sidebar {
+            width: 300px;
+            background: var(--card-bg);
+            border-right: 1px solid #3d3d3d;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 100;
+            position: relative;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #3d3d3d;
+        }
+        
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .back-btn, .toggle-sidebar {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .back-btn:hover, .toggle-sidebar:hover {
+            background: #4a7c79;
+        }
+        
+        .page-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .search-box {
+            background: #3d3d3d;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 15px;
+            color: var(--text-light);
+            width: 100%;
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            background: #4a4a4a;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+        
+        .nav-section {
+            margin-bottom: 30px;
+        }
+        
+        .nav-title {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 15px 20px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: #3d3d3d;
+            border-left-color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        /* Основная область */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--dark-bg);
+            min-width: 0;
+        }
+        
+        .content-header {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-bottom: 1px solid #3d3d3d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        
+        .add-book-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .add-book-btn:hover {
+            background: #4a7c79;
+            transform: scale(1.05);
+        }
+        
+        .books-grid {
+            flex: 1;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            overflow-y: auto;
+            align-content: start;
+        }
+        
+        .book-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-top: 3px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .book-cover {
+            width: 150px;
+            height: 250px;
+            border-radius: 8px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, #64a19d, #4a7c79);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .book-title {
+            font-weight: 600;
+            font-size: 0.95em;
+            margin: 0 0 5px 0;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+        
+        .book-author {
+            color: var(--text-muted);
+            font-size: 0.85em;
+            margin: 0;
+        }
+        
+        /* Кнопка удаления - теперь на карточке */
+        .delete-book-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            z-index: 10;
+        }
+        
+        .book-card:hover .delete-book-btn {
+            opacity: 1;
+        }
+        
+        .delete-book-btn:hover {
+            background: #4a7c79;
+            transform: scale(1.1);
+        }
+        
+        /* Модальные окна - ИСПРАВЛЕННЫЕ СТИЛИ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--card-bg);
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 60vh;
+            overflow-y: auto;
+            position: relative;
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            padding: 0;
+            z-index: 10001;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #3d3d3d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            z-index: 1;
+        }
+        
+        .modal-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .close-btn:hover {
+            color: var(--primary-color);
+            background: rgba(100, 161, 157, 0.1);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .book-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .book-info-cover {
+            width: 140px;
+            height: 220px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #64a19d, #4a7c79);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        
+        .book-info-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .book-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .book-details-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            word-wrap: break-word;
+        }
+        
+        .book-details-author {
+            color: var(--text-muted);
+            font-size: 1.1em;
+            margin: 0 0 15px 0;
+        }
+        
+        .book-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .rating-stars {
+            color: #ffd93d;
+        }
+        
+        .rating-value {
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+        
+        .book-description {
+            line-height: 1.5;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+            min-width: 120px;
+        }
+        
+        .action-btn:hover {
+            background: #4a7c79;
+        }
+        
+        .action-btn.secondary {
+            background: #3d3d3d;
+        }
+        
+        .action-btn.secondary:hover {
+            background: #4a4a4a;
+        }
+        
+        /* Навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            border-top: 2px solid var(--primary-color);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8em;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 1.2em;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Мобильная версия */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1000;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .toggle-sidebar {
+                display: flex;
+            }
+            
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            
+            .sidebar-overlay.active {
+                display: block;
+            }
+            
+            .books-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .book-cover {
+                width: 100px;
+                height: 150px;
+            }
+            
+            .modal {
+                margin: 10px;
+                max-height: calc(100vh - 20px);
+            }
+            
+            .book-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .book-info-cover {
+                margin: 0 auto;
+            }
+        }
+
+        /* Скрываем кнопку меню на ПК */
+        @media (min-width: 769px) {
+            .toggle-sidebar {
+                display: none !important;
+            }
+            
+            .content-header {
+                justify-content: flex-end !important;
+            }
+        }
+
+        /* Анимации для уведомлений */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="library-wrapper">
+        <!-- Боковая панель -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="header-top">
+                    <button class="back-btn" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h1 class="page-title">Библиотека</h1>
+                </div>
+                <input type="text" class="search-box" id="searchBox" placeholder="Поиск по библиотеке..." onkeyup="searchBooks()">
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-title">Мои библиотеки</h3>
+                    <div class="nav-item active" onclick="showLibrary('my')">
+                        <i class="fas fa-book"></i>
+                        <span>Моя библиотека</span>
+                    </div>
+                    <div class="nav-item" onclick="window.location.href='new-libraries.html'">
+                        <i class="fas fa-plus"></i>
+                        <span>Новые библиотеки</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Оверлей для мобильного меню -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        
+        <!-- Основная область -->
+        <div class="main-content">
+            <div class="content-header">
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars" id="sidebarIcon"></i>
+                </button>
+                <button class="add-book-btn" onclick="showAddBookModal()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <div class="books-grid" id="booksGrid">
+                <!-- Книги будут добавляться здесь -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно информации о книге -->
+    <div class="modal-overlay" id="bookModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Информация о книге</h3>
+                <button class="close-btn" onclick="closeModal('bookModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="bookModalBody">
+                <!-- Контент будет добавляться здесь -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно добавления книги -->
+    <div class="modal-overlay" id="addBookModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Добавить книгу</h3>
+                <button class="close-btn" onclick="closeModal('addBookModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box-wrapper">
+                    <input type="text" class="search-box" id="googleSearch" placeholder="Введите название книги..." style="margin-bottom: 15px;">
+                    <button class="action-btn" onclick="searchGoogleBooks()" style="width: 100%;">
+                        <i class="fas fa-search"></i> Найти книгу
+                    </button>
+                </div>
+                <div id="googleResults" style="margin-top: 20px;">
+                    <!-- Результаты поиска Google Books -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно информации об авторе -->
+    <div class="modal-overlay" id="authorModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Об авторе</h3>
+                <button class="close-btn" onclick="closeModal('authorModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="authorModalBody">
+                <!-- Контент будет добавляться здесь -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Навигация -->
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='lk2.html'">
+            <i class="fas fa-home"></i>
+            <div>Главная</div>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-book"></i>
+            <div>Библиотека</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='friends.html'">
+            <i class="fas fa-users"></i>
+            <div>Друзья</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='messages.html'">
+            <i class="fas fa-comments"></i>
+            <div>Сообщения</div>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-user"></i>
+            <div>Профиль</div>
+        </div>
+    </nav>
+
+    <script>
+        // Данные книг
+        const libraryBooks = [
+            {
+                id: 1,
+                title: "1984",
+                author: "Джордж Оруэлл",
+                cover: "assets/1984-cover.jpg",
+                rating: 4.7,
+                description: "Антиутопический роман о тоталитарном обществе, где правительство контролирует каждую мысль и действие граждан. Главный герой Уинстон Смит пытается сохранить свою индивидуальность в мире тотальной слежки и пропаганды.",
+                authorBio: "Джордж Оруэлл (1903-1950) - английский писатель и журналист, известный своими критическими произведениями о тоталитаризме. Его самые известные работы - '1984' и 'Скотный двор'. Оруэлл считается одним из самых влиятельных писателей XX века."
+            },
+            {
+                id: 2,
+                title: "Мастер и Маргарита",
+                author: "Михаил Булгаков",
+                cover: "assets/Мастер и Маргарита.jpg",
+                rating: 4.8,
+                description: "Мистический роман о визите дьявола в Москву 1930-х годов и истории любви Мастера и Маргариты. Книга сочетает в себе сатиру, фантастику и философские размышления о добре и зле.",
+                authorBio: "Михаил Булгаков (1891-1940) - русский писатель, драматург, автор знаменитых произведений советской литературы. Кроме 'Мастера и Маргариты', написал 'Белую гвардию', 'Собачье сердце' и множество пьес."
+            },
+            {
+                id: 3,
+                title: "Преступление и наказание",
+                author: "Фёдор Достоевский",
+                cover: "assets/Преступление и наказание.jpg",
+                rating: 4.6,
+                description: "Психологический роман о студенте Раскольникове, совершившем убийство и переживающем муки совести. Книга исследует тему морали, свободы воли и искупления.",
+                authorBio: "Фёдор Достоевский (1821-1881) - великий русский писатель, классик мировой литературы. Автор 'Братьев Карамазовых', 'Идиота', 'Бесов' и других знаменитых произведений."
+            },
+            {
+                id: 4,
+                title: "Три товарища",
+                author: "Эрих Мария Ремарк",
+                cover: "assets/Три товарища.jpg",
+                rating: 4.5,
+                description: "Роман о дружбе трех немецких солдат после Первой мировой войны и их борьбе за выживание в послевоенной Германии. История любви, потерь и человеческой стойкости.",
+                authorBio: "Эрих Мария Ремарк (1898-1970) - немецкий писатель, автор антивоенных романов. Его самые известные работы: 'На Западном фронте без перемен', 'Три товарища', 'Черный обелиск'."
+            },
+            {
+                id: 5,
+                title: "Маленький принц",
+                author: "Антуан де Сент-Экзюпери",
+                cover: "assets/Маленький принц.jpg",
+                rating: 4.9,
+                description: "Философская сказка о маленьком принце, путешествующем по планетам и познающем мир взрослых. Книга затрагивает темы дружбы, любви, ответственности и смысла жизни.",
+                authorBio: "Антуан де Сент-Экзюпери (1900-1944) - французский писатель и летчик. Пропал без вести во время Второй мировой войны. 'Маленький принц' - его самое известное произведение."
+            },
+            {
+                id: 6,
+                title: "Сто лет одиночества",
+                author: "Габриэль Гарсиа Маркес",
+                cover: "assets/Сто лет одиночества.jpg",
+                rating: 4.7,
+                description: "Роман о семье Буэндиа и магическом городе Макондо, охватывающий сто лет истории. Яркий пример магического реализма, сочетающий реальность и фантастику.",
+                authorBio: "Габриэль Гарсиа Маркес (1927-2014) - колумбийский писатель, лауреат Нобелевской премии по литературе. Основоположник направления 'магический реализм'."
+            },
+            {
+                id: 7,
+                title: "Война и мир",
+                author: "Лев Толстой",
+                cover: "assets/Война и мир.jpg",
+                rating: 4.8,
+                description: "Эпический роман о русском обществе во время наполеоновских войн. Огромное полотно, охватывающее судьбы нескольких аристократических семей на фоне исторических событий.",
+                authorBio: "Лев Толстой (1828-1910) - великий русский писатель, мыслитель, автор величайших произведений мировой литературы. Кроме 'Войны и мира', написал 'Анну Каренину', 'Воскресение' и множество повестей."
+            },
+            {
+                id: 8,
+                title: "Анна Каренина",
+                author: "Лев Толстой",
+                cover: "assets/Анна Каренина.jpg",
+                rating: 4.7,
+                description: "Трагическая история любви замужней женщины к блестящему офицеру. Роман исследует темы семьи, морали, страсти и общественных условностей.",
+                authorBio: "Лев Толстой (1828-1910) - великий русский писатель, мыслитель, автор величайших произведений мировой литературы. Кроме 'Войны и мира', написал 'Анну Каренину', 'Воскресение' и множество повестей."
+            },
+            {
+                id: 9,
+                title: "Воскресение",
+                author: "Лев Толстой",
+                cover: "assets/Воскресение.jpg",
+                rating: 4.4,
+                description: "Роман о нравственном возрождении аристократа, осознавшего свою вину перед женщиной, которую он когда-то соблазнил. История искупления и морального преображения.",
+                authorBio: "Лев Толстой (1828-1910) - великий русский писатель, мыслитель, автор величайших произведений мировой литературы. Кроме 'Войны и мира', написал 'Анну Каренину', 'Воскресение' и множество повестей."
+            },
+            {
+                id: 10,
+                title: "Гарри Поттер и философский камень",
+                author: "Джоан Роулинг",
+                cover: "assets/Гарри Поттер и философский камень.jpg",
+                rating: 4.9,
+                description: "Первая книга о юном волшебнике Гарри Поттере и его приключениях в Хогвартсе. Начало эпической саги о дружбе, магии и борьбе со злом.",
+                authorBio: "Джоан Роулинг (род. 1965) - британская писательница, автор серии книг о Гарри Поттере. Ее книги стали мировым феноменом и были переведены на множество языков."
+            },
+            {
+                id: 11,
+                title: "Улисс",
+                author: "Джеймс Джойс",
+                cover: "assets/Улисс.webp",
+                rating: 4.3,
+                description: "Модернистский роман, описывающий один день из жизни Леопольда Блума в Дублине. Считается одним из самых сложных и влиятельных произведений XX века.",
+                authorBio: "Джеймс Джойс (1882-1941) - ирландский писатель, один из самых влиятельных авторов XX века. Кроме 'Улисса', написал 'Дублинцы', 'Портрет художника в юности' и 'Поминки по Финнегану'."
+            },
+            {
+                id: 12,
+                title: "Властелин колец",
+                author: "Дж. Р. Р. Толкин",
+                cover: "assets/Властелин колец.jpg",
+                rating: 4.8,
+                description: "Эпическая фэнтези-сага о борьбе за Кольцо Всевласти в Средиземье. История хоббита Фродо и его друзей, отправляющихся в опасное путешествие.",
+                authorBio: "Дж. Р. Р. Толкин (1892-1973) - английский писатель, филолог, создатель мира Средиземья. Профессор Оксфордского университета, автор 'Хоббита' и 'Властелина колец'."
+            }
+        ];
+
+        let userAddedBooks = JSON.parse(localStorage.getItem('userAddedBooks')) || [];
+        let currentLibrary = 'my';
+        let deletedBooks = [];
+
+        function goBack() {
+            window.location.href = 'lk2.html';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const icon = document.getElementById('sidebarIcon');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            if (sidebar.classList.contains('active')) {
+                icon.className = 'fas fa-times';
+            } else {
+                icon.className = 'fas fa-bars';
+            }
+        }
+
+        function showLibrary(type) {
+            currentLibrary = type;
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            loadBooks();
+        }
+
+        function loadBooks() {
+            const booksGrid = document.getElementById('booksGrid');
+            booksGrid.innerHTML = '';
+
+            let booksToShow = [];
+            
+            if (currentLibrary === 'my') {
+                booksToShow = [...libraryBooks, ...userAddedBooks];
+            } else {
+                booksToShow = libraryBooks.slice(0, 6);
+            }
+
+            // Фильтруем удаленные книги
+            booksToShow = booksToShow.filter(book => !deletedBooks.includes(book.id));
+
+            booksToShow.forEach(book => {
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card';
+                bookCard.onclick = () => showBookInfo(book);
+                
+                bookCard.innerHTML = `
+                    <button class="delete-book-btn" onclick="event.stopPropagation(); temporaryDeleteBook(${book.id})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="book-cover">
+                        <img src="${book.cover}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/150x250/64a19d/ffffff?text=No+Cover'">
+                    </div>
+                    <h4 class="book-title">${book.title}</h4>
+                    <p class="book-author">${book.author}</p>
+                `;
+                
+                booksGrid.appendChild(bookCard);
+            });
+        }
+
+        function searchBooks() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const booksGrid = document.getElementById('booksGrid');
+            const allBooks = [...libraryBooks, ...userAddedBooks];
+            
+            const filteredBooks = allBooks.filter(book => 
+                (book.title.toLowerCase().includes(searchTerm) || 
+                 book.author.toLowerCase().includes(searchTerm)) &&
+                !deletedBooks.includes(book.id)
+            );
+
+            booksGrid.innerHTML = '';
+            filteredBooks.forEach(book => {
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card';
+                bookCard.onclick = () => showBookInfo(book);
+                
+                bookCard.innerHTML = `
+                    <button class="delete-book-btn" onclick="event.stopPropagation(); temporaryDeleteBook(${book.id})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="book-cover">
+                        <img src="${book.cover}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/150x250/64a19d/ffffff?text=No+Cover'">
+                    </div>
+                    <h4 class="book-title">${book.title}</h4>
+                    <p class="book-author">${book.author}</p>
+                `;
+                
+                booksGrid.appendChild(bookCard);
+            });
+        }
+
+        function temporaryDeleteBook(bookId) {
+            if (confirm('Удалить книгу из библиотеки?')) {
+                if (!deletedBooks.includes(bookId)) {
+                    deletedBooks.push(bookId);
+                }
+                loadBooks();
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary-color);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ИСПРАВЛЕННЫЕ ФУНКЦИИ ДЛЯ МОДАЛЬНЫХ ОКОН
+        function showBookInfo(book) {
+            const modalBody = document.getElementById('bookModalBody');
+            const stars = '★'.repeat(Math.floor(book.rating)) + '☆'.repeat(5 - Math.floor(book.rating));
+            
+            modalBody.innerHTML = `
+                <div class="book-info">
+                    <div class="book-info-cover">
+                        <img src="${book.cover}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/140x190/64a19d/ffffff?text=No+Cover'">
+                    </div>
+                    <div class="book-details">
+                        <h3 class="book-details-title">${book.title}</h3>
+                        <p class="book-details-author">${book.author}</p>
+                        <div class="book-rating">
+                            <span class="rating-stars">${stars}</span>
+                            <span class="rating-value">${book.rating}/5</span>
+                        </div>
+                        <p class="book-description">${book.description}</p>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="action-btn secondary" onclick="showAuthorInfo('${book.author.replace(/'/g, "\\'")}')">
+                        <i class="fas fa-user"></i> Об авторе
+                    </button>
+                    <button class="action-btn" onclick="openBookRoom('${book.id}')">
+                        <i class="fas fa-door-open"></i> Комната книги
+                    </button>
+                </div>
+            `;
+            
+            // ПРИМЕНЯЕМ СТИЛИ К МОДАЛКЕ
+            const modal = document.getElementById('bookModal');
+            const modalContent = modal.querySelector('.modal');
+            
+            modalContent.style.cssText = `
+                background: #2d2d2d;
+                border-radius: 12px;
+                max-width: 500px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+                position: relative;
+                opacity: 1;
+                visibility: visible;
+                display: block;
+                transform: scale(1);
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function showAddBookModal() {
+            // ПРИМЕНЯЕМ СТИЛИ К МОДАЛКЕ ДОБАВЛЕНИЯ КНИГИ
+            const modal = document.getElementById('addBookModal');
+            const modalContent = modal.querySelector('.modal');
+            
+            modalContent.style.cssText = `
+                background: #2d2d2d;
+                border-radius: 12px;
+                max-width: 500px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+                position: relative;
+                opacity: 1;
+                visibility: visible;
+                display: block;
+                transform: scale(1);
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function showAuthorInfo(authorName) {
+            const author = getAuthorInfo(authorName);
+            const modalBody = document.getElementById('authorModalBody');
+            
+            modalBody.innerHTML = `
+                <h3 style="margin-bottom: 15px;">${author.name}</h3>
+                <p style="line-height: 1.5; margin-bottom: 20px;">${author.bio}</p>
+                <h4 style="margin-bottom: 10px;">Известные произведения:</h4>
+                <ul style="padding-left: 20px; margin-bottom: 20px;">
+                    ${author.works.map(work => `<li style="margin-bottom: 5px;">${work}</li>`).join('')}
+                </ul>
+            `;
+            
+            closeModal('bookModal');
+            
+            // ПРИМЕНЯЕМ СТИЛИ К МОДАЛКЕ АВТОРА
+            const modal = document.getElementById('authorModal');
+            const modalContent = modal.querySelector('.modal');
+            
+            modalContent.style.cssText = `
+                background: #2d2d2d;
+                border-radius: 12px;
+                max-width: 500px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+                position: relative;
+                opacity: 1;
+                visibility: visible;
+                display: block;
+                transform: scale(1);
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function getAuthorInfo(authorName) {
+            const authors = {
+                "Джордж Оруэлл": {
+                    name: "Джордж Оруэлл",
+                    bio: "Английский писатель и публицист. Настоящее имя - Эрик Артур Блэр. Известен своими антиутопическими произведениями, критикующими тоталитаризм.",
+                    works: ["1984", "Скотный двор", "Памяти Каталонии", "Дни в Бирме"]
+                },
+                "Михаил Булгаков": {
+                    name: "Михаил Булгаков", 
+                    bio: "Русский писатель, драматург, театральный режиссер. Один из самых значительных русских писателей XX века.",
+                    works: ["Мастер и Маргарита", "Белая гвардия", "Собачье сердце", "Бег"]
+                },
+                "Фёдор Достоевский": {
+                    name: "Фёдор Достоевский",
+                    bio: "Великий русский писатель, мыслитель, философ. Один из самых известных русских писателей в мире.",
+                    works: ["Преступление и наказание", "Братья Карамазовы", "Идиот", "Бесы"]
+                },
+                "Эрих Мария Ремарк": {
+                    name: "Эрих Мария Ремарк",
+                    bio: "Немецкий писатель XX века, представитель 'потерянного поколения'.",
+                    works: ["Три товарища", "На Западном фронте без перемен", "Черный обелиск", "Время жить и время умирать"]
+                },
+                "Лев Толстой": {
+                    name: "Лев Толстой",
+                    bio: "Великий русский писатель, мыслитель, просветитель. Один из величайших писателей мира.",
+                    works: ["Война и мир", "Анна Каренина", "Воскресение", "Смерть Ивана Ильича"]
+                }
+            };
+
+            return authors[authorName] || {
+                name: authorName,
+                bio: "Информация об авторе временно недоступна.",
+                works: ["Информация о произведениях временно недоступна"]
+            };
+        }
+
+        function searchGoogleBooks() {
+            const query = document.getElementById('googleSearch').value;
+            if (!query) {
+                alert('Введите название книги для поиска');
+                return;
+            }
+
+            const mockResults = [
+                {
+                    title: "Новая книга 1",
+                    author: "Новый автор 1", 
+                    cover: "https://covers.openlibrary.org/b/id/10692776-L.jpg",
+                    description: "Описание новой книги 1. Это интересная книга о приключениях и открытиях."
+                },
+                {
+                    title: "Новая книга 2", 
+                    author: "Новый автор 2",
+                    cover: "https://covers.openlibrary.org/b/id/10692809-L.jpg",
+                    description: "Описание новой книги 2. Захватывающая история о дружбе и преодолении трудностей."
+                }
+            ];
+
+            const resultsContainer = document.getElementById('googleResults');
+            resultsContainer.innerHTML = '<h4 style="margin-bottom: 15px;">Результаты поиска:</h4>';
+
+            if (mockResults.length === 0) {
+                resultsContainer.innerHTML += '<p>Книги не найдены. Попробуйте другой запрос.</p>';
+                return;
+            }
+
+            mockResults.forEach((book) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'book-card';
+                resultItem.style.marginBottom = '10px';
+                resultItem.style.padding = '10px';
+                resultItem.style.cursor = 'pointer';
+                resultItem.onclick = () => addBookToLibrary(book);
+                
+                resultItem.innerHTML = `
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div style="width: 60px; height: 80px; background: linear-gradient(135deg, #64a19d, #4a7c79); border-radius: 6px; overflow: hidden;">
+                            <img src="${book.cover}" alt="${book.title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://via.placeholder.com/60x80/64a19d/ffffff?text=No+Cover'">
+                        </div>
+                        <div style="flex: 1;">
+                            <h5 style="margin: 0 0 5px 0;">${book.title}</h5>
+                            <p style="margin: 0; color: var(--text-muted); font-size: 0.9em;">${book.author}</p>
+                            <p style="margin: 5px 0 0 0; color: var(--text-muted); font-size: 0.8em;">${book.description}</p>
+                        </div>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultItem);
+            });
+        }
+
+        function addBookToLibrary(book) {
+            const newBook = {
+                id: Date.now(),
+                title: book.title,
+                author: book.author,
+                cover: book.cover,
+                rating: 4.0,
+                description: book.description || "Описание книги временно недоступно.",
+                authorBio: "Информация об авторе временно недоступна."
+            };
+
+            userAddedBooks.unshift(newBook);
+            localStorage.setItem('userAddedBooks', JSON.stringify(userAddedBooks));
+            
+            closeModal('addBookModal');
+            loadBooks();
+            
+            showNotification(`Книга "${book.title}" успешно добавлена в библиотеку!`);
+        }
+
+        function openBookRoom(bookId) {
+            // Если это книга "1984" (ID 1) - открываем комнату
+            if (bookId == 1) {
+                window.location.href = `book-room.html?book=${bookId}`;
+            } else {
+                // Для всех остальных книг - сообщение о токенах
+                const userTokens = 500;
+                if (userTokens < 1000) {
+                    alert('Для создания комнаты необходимо иметь 1000 токенов достижений!');
+                } else {
+                    alert('Комната для этой книги пока не создана!');
+                }
+            
+            }
+        }
+
+        // Закрытие по клику на оверлей
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+            
+            loadBooks();
+        });
+
+        // Закрытие меню при ресайзе
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                const icon = document.getElementById('sidebarIcon');
+                
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                icon.className = 'fas fa-bars';
+            }
+        });
+    </script>
+</body>
+</html>

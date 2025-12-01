@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="LibroID - Твоя цифровая библиотека" />
+    <meta name="author" content="" />
+    <title>LibroID - Твоя библиотека</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <!-- Font Awesome icons -->
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <!-- Google fonts-->
+    <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <!-- Core theme CSS -->
+    <link href="css/styles.css" rel="stylesheet" />
+<style>
+.modal-dialog {
+    max-width: 300px;
+}
+
+/* Фикс для выпадающего меню на мобильных */
+@media (max-width: 991px) {
+    .dropdown-menu {
+        width: auto !important;
+        min-width: 100px !important;
+        position: absolute !important;
+        left: 0 !important;
+        right: auto !important;
+        background: #2b2b2b !important;
+        border: 1px solid #444 !important;
+        border-radius: 8px !important;
+        margin-top: 10px !important;
+    }
+    
+    .dropdown-menu .dropdown-item {
+        padding: 10px 15px !important;
+        font-size: 14px !important;
+    }
+}
+
+.dropdown-menu .fab, 
+.dropdown-menu .fas {
+    font-size: 1.8em !important;
+    width: 30px;
+    text-align: center;
+}
+
+/* Кнопки в мобильных окнах - УБИРАЕМ ВЫСОТУ */
+.modal-content .btn-primary {
+    padding: 6px 16px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+/* Кнопка "Начать" на главной */
+.masthead .btn-primary {
+    padding: 8px 20px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+/* Делаем навигацию прозрачной */
+.navbar {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+@media (max-width: 991px) {
+    /* Черная кнопка меню */
+    .navbar-toggler {
+        color: #FFFFFF !important;
+        border-color: #FFFFFF !important;
+    }
+    
+    .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+    }
+
+    /* Белое выпадающее меню */
+    .navbar-collapse {
+        background: #ffffff !important;
+        border-radius: 15px !important;
+        padding: 10px 15px !important;
+        margin-top: 10px !important;
+        width: 200px !important;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3) !important;
+    }
+    
+    .navbar-nav .nav-link {
+        color: #000000 !important;
+        padding: 8px 12px !important;
+        border-radius: 8px !important;
+    }
+}
+</style>
+
+</head>
+<body id="page-top">
+    <!-- Navigation-->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
+        <div class="container px-4 px-lg-5">
+            <a class="navbar-brand" href="#page-top">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 50px; height: 50px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                        <span style="color: #1a1a1a; font-size: 40px; font-weight: 900; font-family: 'Arial Black', sans-serif;">L</span>
+                    </div>
+                    <span style="color: white; font-size: 24px; font-weight: 700; letter-spacing: 1px;">ID</span>
+                </div>
+            </a>
+            <button class="navbar-toggler navbar-toggler-right" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                Menu
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarResponsive">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="about.html">О проекте</a></li>
+                    <li class="nav-item"><a class="nav-link" href="privacy.html">Политика</a></li>
+                    <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="platformsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Платформы
+    </a>
+    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="platformsDropdown">
+        <li><a class="dropdown-item" href="#" onclick="alert('Telegram бот скоро будет доступен!')">
+            <i class="fab fa-telegram me-2"></i>Telegram
+        </a></li>
+        <li><a class="dropdown-item" href="#" onclick="alert('Приложение для Android в разработке!')">
+            <i class="fab fa-android me-2"></i>Android
+        </a></li>
+        <li><a class="dropdown-item" href="#" onclick="alert('Приложение для iOS в разработке!')">
+            <i class="fab fa-apple me-2"></i>iOS
+        </a></li>
+        
+        </a></li>
+    </ul>
+</li>
+            </div>
+        </div>
+    </nav>
+    <!-- Masthead-->
+    <header class="masthead">
+        <div class="container px-4 px-lg-5 d-flex h-100 align-items-center justify-content-center">
+            <div class="d-flex justify-content-center">
+                <div class="text-center">
+                    <h1 class="mx-auto my-0">Libro<span style="font-size: 0.6em; font-weight: 300;">_id</span></h1>
+                    <h2 class="text-white-50 mx-auto mt-2 mb-5">Твой культурный код.<br>Делись тем, что формирует тебя.</h2>
+                    <a class="btn btn-primary" href="#!" data-bs-toggle="modal" data-bs-target="#loginModal">Начать</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+
+    <!-- Модальные окна -->
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="loginModalLabel">Вход в LibroID</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <input type="text" class="form-control bg-dark text-white border-secondary" placeholder="Логин" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control bg-dark text-white border-secondary" placeholder="Пароль" required>
+                        </div>
+                        <button type="button" class="btn btn-primary w-100" onclick="window.location.href='lk2.html'">Войти</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#!" class="text-white-50" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Нет аккаунта? Регистрация</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="registerModalLabel">Регистрация в LibroID</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <input type="text" class="form-control bg-dark text-white border-secondary" placeholder="Логин" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control bg-dark text-white border-secondary" placeholder="Пароль" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control bg-dark text-white border-secondary" placeholder="Повторите пароль" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#!" class="text-white-50" data-bs-toggle="modal" data-bs-target="#loginModal" data-bs-dismiss="modal">Уже есть аккаунт? Войти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-black small text-center text-white-50 py-4">
+        <div class="container px-4 px-lg-5">
+            <p class="mb-1">&copy; 2025 LibroID. Все права защищены.</p>
+            <p class="mb-0">Твой культурный код</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+   <!-- <script src="js/scripts.js"></script>
+</body>
+</html>

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Заметки - LibroID" />
+    <title>Заметки - LibroID</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #64a19d;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-light: #ffffff;
+            --text-muted: #cccccc;
+            --accent-green: #28a745;
+            --note-yellow: #fff9c4;
+            --note-blue: #e3f2fd;
+            --note-green: #e8f5e8;
+            --note-purple: #f3e5f5;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: var(--text-light);
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .notes-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 15px 80px;
+        }
+        
+        /* Хедер */
+        .notes-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.1em;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .back-btn:hover {
+            background: rgba(100, 161, 157, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--text-light);
+            margin: 0;
+        }
+        
+        /* Закладки */
+        .notes-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .notes-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .notes-tabs::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+        
+        .tab {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9em;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(100, 161, 157, 0.3);
+        }
+        
+        .tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* Поиск */
+        .search-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .search-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 15px 50px 15px 20px;
+            color: var(--text-light);
+            width: 100%;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(100, 161, 157, 0.3);
+            outline: none;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        
+        /* Карточки заметок */
+        .notes-grid {
+            display: grid;
+            gap: 16px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .note-card {
+            background: var(--note-yellow);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid #ffd54f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .note-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ffd54f, #ffb300);
+        }
+        
+        .note-card.blue {
+            background: var(--note-blue);
+            border-left-color: #64b5f6;
+        }
+        
+        .note-card.blue::before {
+            background: linear-gradient(90deg, #64b5f6, #1976d2);
+        }
+        
+        .note-card.green {
+            background: var(--note-green);
+            border-left-color: #66bb6a;
+        }
+        
+        .note-card.green::before {
+            background: linear-gradient(90deg, #66bb6a, #388e3c);
+        }
+        
+        .note-card.purple {
+            background: var(--note-purple);
+            border-left-color: #ba68c8;
+        }
+        
+        .note-card.purple::before {
+            background: linear-gradient(90deg, #ba68c8, #8e24aa);
+        }
+        
+        .note-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .note-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin: 0 0 8px 0;
+            line-height: 1.3;
+        }
+        
+        .note-content {
+            color: #555;
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+        
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .note-date {
+            color: #888;
+            font-size: 0.8em;
+        }
+        
+        .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+        
+        .action-btn:hover {
+            background: rgba(0,0,0,0.1);
+            color: #333;
+        }
+        
+        /* Глоссарий */
+        .term-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .term-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .term-word {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1em;
+            margin: 0;
+        }
+        
+        .term-type {
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: 600;
+        }
+        
+        .term-definition {
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .term-source {
+            color: #888;
+            font-size: 0.8em;
+            font-style: italic;
+        }
+        
+        /* Цитаты */
+        .quote-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid #e91e63;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .quote-text {
+            font-style: italic;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        
+        .quote-author {
+            text-align: right;
+            color: #666;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        /* Книги */
+        .book-card {
+            display: flex;
+            gap: 15px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .book-cover {
+            width: 50px;
+            height: 65px;
+            background: linear-gradient(135deg, #64a19d, #4a7c79);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+        
+        .book-info {
+            flex: 1;
+        }
+        
+        .book-title {
+            font-weight: 700;
+            color: #333;
+            margin: 0 0 4px 0;
+            font-size: 1em;
+        }
+        
+        .book-author {
+            color: #666;
+            font-size: 0.9em;
+            margin: 0 0 6px 0;
+        }
+        
+        .book-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8em;
+            color: #888;
+        }
+        
+        /* Кнопки добавления */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .add-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .add-btn:hover {
+            background: #4a7c79;
+            transform: translateY(-2px);
+        }
+        
+        .add-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+        
+        .add-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8em;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 1.2em;
+            margin-bottom: 4px;
+            display: block;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .notes-container {
+                padding: 15px 12px 80px;
+            }
+            
+            .header-title {
+                font-size: 1.5em;
+            }
+            
+            .notes-tabs {
+                gap: 6px;
+                margin-top: 10px;
+            }
+            
+            .tab {
+                padding: 10px 16px;
+                font-size: 0.85em;
+            }
+            
+            .book-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .book-cover {
+                align-self: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .add-btn {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .notes-tabs {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .note-card, .term-card, .quote-card, .book-card {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Загрузка */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+        }
+
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Убрал FAB кнопку */
+        .fab-btn {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="notes-container">
+        <!-- Хедер -->
+        <div class="notes-header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+                Назад
+            </button>
+            <h1 class="header-title">Мои заметки</h1>
+        </div>
+        
+        <!-- Закладки -->
+        <div class="notes-tabs">
+            <button class="tab active" onclick="showTab('glossary')">
+                <i class="fas fa-book"></i>
+                Глоссарий
+            </button>
+            <button class="tab" onclick="showTab('quotes')">
+                <i class="fas fa-quote-left"></i>
+                Цитаты
+            </button>
+            <button class="tab" onclick="showTab('books')">
+                <i class="fas fa-bookmark"></i>
+                К прочтению
+            </button>
+            <button class="tab" onclick="showTab('lent')">
+                <i class="fas fa-handshake"></i>
+                Одолжено
+            </button>
+            <button class="tab" onclick="showTab('personal')">
+                <i class="fas fa-edit"></i>
+                Личные заметки
+            </button>
+        </div>
+        
+        <!-- Контент -->
+        <div class="notes-content">
+            
+            <!-- Глоссарий -->
+            <div id="glossary" class="tab-content active">
+                <div class="action-buttons">
+                    <button class="add-btn" onclick="addGlossaryTerm()">
+                        <i class="fas fa-plus"></i>
+                        Добавить термин из Википедии
+                    </button>
+                    <button class="add-btn secondary" onclick="addManualGlossaryTerm()">
+                        <i class="fas fa-pen"></i>
+                        Добавить вручную
+                    </button>
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" class="search-box" id="glossarySearch" placeholder="Поиск по глоссарию...">
+                    <div class="search-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                
+                <div class="notes-grid" id="glossaryNotes">
+                    <div class="term-card">
+                        <div class="term-header">
+                            <h3 class="term-word">Эпигон</h3>
+                            <span class="term-type">литература</span>
+                        </div>
+                        <div class="term-definition">
+                            В литературе и искусстве — последователь какого-либо направления, лишённый творческой оригинальности, механически повторяющий чужие идеи и образы.
+                        </div>
+                        <div class="term-source">Источник: Википедия</div>
+                        <div class="note-meta">
+                            <span class="note-date">Добавлено: 15.01.2024</span>
+                            <div class="note-actions">
+                                <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Цитаты -->
+            <div id="quotes" class="tab-content">
+                <div class="action-buttons">
+                    <button class="add-btn" onclick="addQuoteWithAuthorDetection()">
+                        <i class="fas fa-plus"></i>
+                        Добавить цитату (авто-автор)
+                    </button>
+                    <button class="add-btn secondary" onclick="addManualQuote()">
+                        <i class="fas fa-pen"></i>
+                        Добавить вручную
+                    </button>
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" class="search-box" id="quotesSearch" placeholder="Поиск по цитатам...">
+                    <div class="search-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                
+                <div class="notes-grid" id="quotesNotes">
+                    <div class="quote-card">
+                        <div class="quote-text">
+                            "Человек, который не читает хороших книг, не имеет преимуществ перед человеком, который не умеет читать."
+                        </div>
+                        <div class="quote-author">— Марк Твен</div>
+                        <div class="note-meta">
+                            <span class="note-date">Добавлено: 10.01.2024</span>
+                            <div class="note-actions">
+                                <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- К прочтению -->
+            <div id="books" class="tab-content">
+                <div class="action-buttons">
+                    <button class="add-btn" onclick="addBook()">
+                        <i class="fas fa-plus"></i>
+                        Добавить книгу
+                    </button>
+                </div>
+                
+                <div class="notes-grid" id="booksNotes">
+                    <div class="book-card">
+                        <div class="book-cover">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="book-info">
+                            <h4 class="book-title">Сто лет одиночества</h4>
+                            <p class="book-author">Габриэль Гарсиа Маркес</p>
+                            <div class="book-meta">
+                                <span>Магический реализм</span>
+                                <span>⭐ 4.8</span>
+                            </div>
+                        </div>
+                        <div class="note-actions">
+                            <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Одолжено -->
+            <div id="lent" class="tab-content">
+                <div class="action-buttons">
+                    <button class="add-btn" onclick="addLentBook()">
+                        <i class="fas fa-plus"></i>
+                        Добавить одолженную книгу
+                    </button>
+                </div>
+                
+                <div class="notes-grid" id="lentNotes">
+                    <div class="note-card purple">
+                        <h3 class="note-title">📚 Олег Иванов</h3>
+                        <div class="note-content">
+                            "451° по Фаренгейту" - Рэй Брэдбери<br>
+                            <small>Одолжено: 15.01.2024 | Вернуть до: 15.02.2024</small>
+                        </div>
+                        <div class="note-meta">
+                            <span class="note-date">Активно</span>
+                            <div class="note-actions">
+                                <button class="action-btn" onclick="markReturned(this)" title="Отметить возвращенной">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Личные заметки -->
+            <div id="personal" class="tab-content">
+                <div class="action-buttons">
+                    <button class="add-btn" onclick="addNewNote()">
+                        <i class="fas fa-plus"></i>
+                        Добавить заметку
+                    </button>
+                </div>
+                
+                <div class="notes-grid" id="personalNotes">
+                    <!-- Заметки будут добавляться сюда -->
+                </div>
+                
+                <div class="empty-state" id="emptyNotes">
+                    <div class="note-card" style="text-align: center; background: rgba(255,255,255,0.8);">
+                        <i class="fas fa-sticky-note" style="font-size: 3em; color: #ccc; margin-bottom: 15px;"></i>
+                        <h3 class="note-title" style="color: #666;">Пока нет заметок</h3>
+                        <div class="note-content" style="color: #888;">
+                            Нажмите кнопку выше чтобы создать первую заметку
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="bottom-nav">
+        <div class="nav-item">
+            <i class="fas fa-home"></i>
+            <div>Главная</div>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-book"></i>
+            <div>Библиотека</div>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-sticky-note"></i>
+            <div>Заметки</div>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-user"></i>
+            <div>Профиль</div>
+        </div>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API endpoints
+        const WIKIPEDIA_API = 'https://ru.wikipedia.org/w/api.php';
+
+        // Навигация по табам
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(button => {
+                button.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Назад в кабинет
+        function goBack() {
+            window.history.back();
+        }
+        
+        // Универсальное удаление
+        function deleteItem(button) {
+            const item = button.closest('.note-card, .term-card, .quote-card, .book-card');
+            if (confirm('Удалить эту запись?')) {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(100px)';
+                setTimeout(() => item.remove(), 300);
+            }
+        }
+
+        // Отметить книгу возвращенной
+        function markReturned(button) {
+            const noteCard = button.closest('.note-card');
+            noteCard.style.background = '#e8f5e8';
+            noteCard.style.borderLeftColor = '#4caf50';
+            button.innerHTML = '<i class="fas fa-check-double"></i>';
+            button.style.color = 'green';
+        }
+
+        // Добавление термина через Wikipedia API
+        async function addGlossaryTerm() {
+            const term = prompt('Введите слово для поиска в Википедии:');
+            if (!term) return;
+
+            const glossaryNotes = document.getElementById('glossaryNotes');
+            
+            // Показать загрузку
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            loading.innerHTML = `
+                <div class="loading-spinner"></div>
+                <div>Ищем определение для "${term}"...</div>
+            `;
+            glossaryNotes.prepend(loading);
+
+            try {
+                // Wikipedia API запрос
+                const response = await fetch(
+                    `${WIKIPEDIA_API}?` + new URLSearchParams({
+                        action: 'query',
+                        format: 'json',
+                        prop: 'extracts',
+                        exintro: true,
+                        explaintext: true,
+                        titles: term,
+                        origin: '*'
+                    })
+                );
+                
+                const data = await response.json();
+                const pages = data.query.pages;
+                const pageId = Object.keys(pages)[0];
+                const definition = pages[pageId].extract;
+
+                // Убрать загрузку
+                loading.remove();
+
+                if (definition && !definition.includes('может означать:')) {
+                    const newTerm = document.createElement('div');
+                    newTerm.className = 'term-card';
+                    newTerm.innerHTML = `
+                        <div class="term-header">
+                            <h3 class="term-word">${term}</h3>
+                            <span class="term-type">новый</span>
+                        </div>
+                        <div class="term-definition">${definition.substring(0, 300)}${definition.length > 300 ? '...' : ''}</div>
+                        <div class="term-source">Источник: Википедия</div>
+                        <div class="note-meta">
+                            <span class="note-date">Добавлено: ${new Date().toLocaleDateString()}</span>
+                            <div class="note-actions">
+                                <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    glossaryNotes.prepend(newTerm);
+                } else {
+                    alert('Определение не найдено. Попробуйте другое слово.');
+                }
+            } catch (error) {
+                loading.remove();
+                alert('Ошибка при поиске. Проверьте подключение к интернету.');
+            }
+        }
+
+        // Ручное добавление термина
+        function addManualGlossaryTerm() {
+            const term = prompt('Введите термин:');
+            if (!term) return;
+            
+            const definition = prompt('Введите определение:');
+            if (!definition) return;
+
+            const glossaryNotes = document.getElementById('glossaryNotes');
+            const newTerm = document.createElement('div');
+            newTerm.className = 'term-card';
+            newTerm.innerHTML = `
+                <div class="term-header">
+                    <h3 class="term-word">${term}</h3>
+                    <span class="term-type">ручной ввод</span>
+                </div>
+                <div class="term-definition">${definition}</div>
+                <div class="term-source">Источник: Пользователь</div>
+                <div class="note-meta">
+                    <span class="note-date">Добавлено: ${new Date().toLocaleDateString()}</span>
+                    <div class="note-actions">
+                        <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            glossaryNotes.prepend(newTerm);
+        }
+
+        // Автоматическое определение автора цитаты
+        async function addQuoteWithAuthorDetection() {
+            const quoteText = prompt('Введите цитату для определения автора:');
+            if (!quoteText) return;
+
+            const quotesNotes = document.getElementById('quotesNotes');
+            
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            loading.innerHTML = `
+                <div class="loading-spinner"></div>
+                <div>Определяем автора цитаты...</div>
+            `;
+            quotesNotes.prepend(loading);
+
+            try {
+                // Имитация API определения автора (в реальности нужно подключить сервис)
+                // Пока используем простую логику
+                const detectedAuthor = await detectQuoteAuthor(quoteText);
+                
+                loading.remove();
+
+                const newQuote = document.createElement('div');
+                newQuote.className = 'quote-card';
+                newQuote.innerHTML = `
+                    <div class="quote-text">"${quoteText}"</div>
+                    <div class="quote-author">— ${detectedAuthor}</div>
+                    <div class="note-meta">
+                        <span class="note-date">Добавлено: ${new Date().toLocaleDateString()}</span>
+                        <div class="note-actions">
+                            <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                quotesNotes.prepend(newQuote);
+
+            } catch (error) {
+                loading.remove();
+                alert('Ошибка при определении автора. Добавьте цитату вручную.');
+            }
+        }
+
+        // Функция определения автора (заглушка - в реальности нужно API)
+        async function detectQuoteAuthor(quoteText) {
+            // Здесь можно подключить реальный API для определения автора
+            // Например: https://api.quotable.io или другой сервис
+            
+            // Пока используем простую логику на основе известных цитат
+            const knownQuotes = {
+                'Человек, который не читает хороших книг, не имеет преимуществ перед человеком, который не умеет читать': 'Марк Твен',
+                'Есть преступления хуже, чем сжигать книги': 'Рэй Брэдбери',
+                'Книга — это мечта, которую вы держите в руках': 'Нил Гейман',
+                'Время — это самый дорогой ресурс': 'Аристотель'
+            };
+
+            // Ищем похожие цитаты
+            for (const [knownQuote, author] of Object.entries(knownQuotes)) {
+                if (quoteText.toLowerCase().includes(knownQuote.toLowerCase().substring(0, 20))) {
+                    return author;
+                }
+            }
+
+            // Если не нашли, предлагаем ввести вручную
+            const manualAuthor = prompt('Автор не определен автоматически. Введите автора вручную:', 'Неизвестный автор');
+            return manualAuthor || 'Неизвестный автор';
+        }
+
+        // Ручное добавление цитаты
+        function addManualQuote() {
+            const quoteText = prompt('Введите цитату:');
+            if (!quoteText) return;
+            
+            const quoteAuthor = prompt('Введите автора цитаты:') || 'Неизвестный автор';
+            
+            const quotesNotes = document.getElementById('quotesNotes');
+            const newQuote = document.createElement('div');
+            newQuote.className = 'quote-card';
+            newQuote.innerHTML = `
+                <div class="quote-text">"${quoteText}"</div>
+                <div class="quote-author">— ${quoteAuthor}</div>
+                <div class="note-meta">
+                    <span class="note-date">Добавлено: ${new Date().toLocaleDateString()}</span>
+                    <div class="note-actions">
+                        <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            quotesNotes.prepend(newQuote);
+        }
+
+        // Добавление книги
+        function addBook() {
+            const title = prompt('Введите название книги:');
+            if (!title) return;
+            
+            const author = prompt('Введите автора:') || 'Неизвестный автор';
+            const genre = prompt('Введите жанр:') || 'Не указан';
+
+            const booksNotes = document.getElementById('booksNotes');
+            const newBook = document.createElement('div');
+            newBook.className = 'book-card';
+            newBook.innerHTML = `
+                <div class="book-cover">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="book-info">
+                    <h4 class="book-title">${title}</h4>
+                    <p class="book-author">${author}</p>
+                    <div class="book-meta">
+                        <span>${genre}</span>
+                        <span>⭐ 0.0</span>
+                    </div>
+                </div>
+                <div class="note-actions">
+                    <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            booksNotes.prepend(newBook);
+        }
+
+        // Добавление одолженной книги
+        function addLentBook() {
+            const person = prompt('Кому одолжили книгу:');
+            if (!person) return;
+            
+            const book = prompt('Название книги:');
+            if (!book) return;
+            
+            const returnDate = prompt('Дата возврата (дд.мм.гггг):') || 'не указана';
+
+            const lentNotes = document.getElementById('lentNotes');
+            const newLent = document.createElement('div');
+            newLent.className = 'note-card purple';
+            newLent.innerHTML = `
+                <h3 class="note-title">📚 ${person}</h3>
+                <div class="note-content">
+                    "${book}"<br>
+                    <small>Одолжено: ${new Date().toLocaleDateString()} | Вернуть до: ${returnDate}</small>
+                </div>
+                <div class="note-meta">
+                    <span class="note-date">Активно</span>
+                    <div class="note-actions">
+                        <button class="action-btn" onclick="markReturned(this)" title="Отметить возвращенной">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            lentNotes.prepend(newLent);
+        }
+
+        // Добавление личной заметки
+        function addNewNote() {
+            const personalNotes = document.getElementById('personalNotes');
+            const emptyState = document.getElementById('emptyNotes');
+            
+            emptyState.style.display = 'none';
+            
+            const newNote = document.createElement('div');
+            newNote.className = 'note-card';
+            newNote.innerHTML = `
+                <h3 class="note-title" contenteditable="true">Новая заметка</h3>
+                <div class="note-content" contenteditable="true">Начните писать здесь...</div>
+                <div class="note-meta">
+                    <span class="note-date">Только что</span>
+                    <div class="note-actions">
+                        <button class="action-btn" onclick="saveNote(this)" title="Сохранить">
+                            <i class="fas fa-save"></i>
+                        </button>
+                        <button class="action-btn" onclick="deleteItem(this)" title="Удалить">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            personalNotes.prepend(newNote);
+            showTab('personal');
+            
+            setTimeout(() => newNote.querySelector('.note-title').focus(), 100);
+        }
+
+        // Сохранение заметки
+        function saveNote(button) {
+            const noteCard = button.closest('.note-card');
+            const title = noteCard.querySelector('.note-title').textContent;
+            const content = noteCard.querySelector('.note-content').textContent;
+            
+            button.innerHTML = '<i class="fas fa-check"></i>';
+            button.style.color = 'green';
+            
+            setTimeout(() => {
+                button.innerHTML = '<i class="fas fa-save"></i>';
+                button.style.color = '';
+            }, 2000);
+        }
+
+        // Поиск по разделам
+        document.getElementById('glossarySearch')?.addEventListener('input', searchGlossary);
+        document.getElementById('quotesSearch')?.addEventListener('input', searchQuotes);
+
+        function searchGlossary(e) {
+            const term = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('#glossaryNotes .term-card');
+            searchItems(items, term);
+        }
+
+        function searchQuotes(e) {
+            const term = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('#quotesNotes .quote-card');
+            searchItems(items, term);
+        }
+
+        function searchItems(items, term) {
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(term) ? 'block' : 'none';
+            });
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('emptyNotes').style.display = 'block';
+        });
+    </script>
+</body>
+</html>

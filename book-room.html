@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Комната обсуждения - LibroID" />
+    <title>Комната обсуждения - LibroID</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #64a19d;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-light: #ffffff;
+            --text-muted: #cccccc;
+            --accent-green: #28a745;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 110vh;
+            overflow: hidden;
+        }
+        
+        .room-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding-bottom: 60px;
+        }
+        
+        /* Шапка комнаты */
+        .room-header {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-bottom: 1px solid #3d3d3d;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #4a7c79;
+        }
+        
+        .book-cover-small {
+            width: 50px;
+            height: 65px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #64a19d, #4a7c79);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .book-cover-small img {
+            width: 80%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .room-info {
+            flex: 1;
+        }
+        
+        .room-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin: 0 0 3px 0;
+        }
+        
+        .room-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            margin: 0;
+        }
+        
+        .room-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .action-btn:hover {
+            background: #4a7c79;
+        }
+        
+        /* Область чата */
+        .chat-area {
+            flex: 1;
+            display: flex;
+        }
+        
+        /* Список участников */
+        .members-sidebar {
+            width: 250px;
+            background: var(--card-bg);
+            border-right: 1px solid #3d3d3d;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .members-title {
+            font-size: 1em;
+            font-weight: 600;
+            margin: 0 0 15px 0;
+            color: var(--text-muted);
+        }
+        
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #3d3d3d;
+        }
+        
+        .member-item:last-child {
+            border-bottom: none;
+        }
+        
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1em;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .member-online {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+        }
+        
+        .member-info {
+            flex: 1;
+        }
+        
+        .member-name {
+            font-weight: 600;
+            font-size: 0.9em;
+            margin: 0 0 2px 0;
+        }
+        
+        .member-status {
+            color: var(--text-muted);
+            font-size: 0.8em;
+            margin: 0;
+        }
+        
+        /* Основной чат */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+            animation: messageAppear 0.3s ease-out;
+        }
+        
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message-incoming {
+            align-self: flex-start;
+            background: var(--card-bg);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-outgoing {
+            align-self: flex-end;
+            background: var(--primary-color);
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .message-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7em;
+            overflow: hidden;
+        }
+        
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            font-size: 0.8em;
+        }
+        
+        .message-text {
+            margin: 0;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+        
+        .message-time {
+            font-size: 0.7em;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .chat-input-area {
+            padding: 15px 20px;
+            background: var(--card-bg);
+            border-top: 1px solid #3d3d3d;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .input-wrapper {
+            flex: 1;
+            background: #3d3d3d;
+            border-radius: 20px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .message-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-family: 'Nunito', sans-serif;
+            resize: none;
+            max-height: 100px;
+        }
+        
+        .message-input:focus {
+            outline: none;
+        }
+        
+        .emoji-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .send-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .send-btn:hover {
+            background: #4a7c79;
+            transform: scale(1.05);
+        }
+        
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--card-bg);
+            border-radius: 12px;
+            max-width: 400px;
+            width: 100%;
+            position: relative;
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #3d3d3d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: var(--primary-color);
+            background: rgba(100, 161, 157, 0.1);
+        }
+        
+        .modal-body {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .modal-icon {
+            font-size: 3em;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .modal-text {
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            border-top: 2px solid var(--primary-color);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8em;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 1.2em;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Мобильная версия */
+        @media (max-width: 768px) {
+            .members-sidebar {
+                display: none;
+            }
+            
+            .members-sidebar.active {
+                display: block;
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 280px;
+                z-index: 1000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="room-wrapper">
+        <!-- Шапка комнаты -->
+        <div class="room-header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="book-cover-small">
+                <img src="" alt="Обложка книги" id="roomBookCover" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fas fa-book\" style=\"font-size: 1.5em; color: white;\"></i>
+            </div>
+            <div class="room-info">
+                <h2 class="room-title" id="roomBookTitle">Обсуждение книги</h2>
+                <p class="room-subtitle" id="roomMembersCount">3 участника онлайн</p>
+            </div>
+            <div class="room-actions">
+                <button class="action-btn" onclick="showMembers()">
+                    <i class="fas fa-users"></i> Участники
+                </button>
+                <button class="action-btn" onclick="createNewRoom()">
+                    <i class="fas fa-plus"></i> Создать комнату
+                </button>
+            </div>
+        </div>
+        
+        <!-- Область чата -->
+        <div class="chat-area">
+            <!-- Список участников -->
+            <div class="members-sidebar" id="membersSidebar">
+                <h3 class="members-title">Участники (5)</h3>
+                <div class="members-list" id="membersList">
+                    <!-- Участники будут добавляться здесь -->
+                </div>
+            </div>
+            
+            <!-- Основной чат -->
+            <div class="main-chat">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Сообщения будут добавляться здесь -->
+                </div>
+                
+                <div class="chat-input-area">
+                    <div class="input-wrapper">
+                        <button class="emoji-btn">
+                            <i class="far fa-smile"></i>
+                        </button>
+                        <textarea class="message-input" id="messageInput" placeholder="Напишите сообщение..." rows="1"></textarea>
+                    </div>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно создания комнаты -->
+    <div class="modal-overlay" id="createRoomModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Создать комнату</h3>
+                <button class="close-btn" onclick="closeCreateRoomModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <p class="modal-text">
+                    Для создания собственной комнаты обсуждения необходимо иметь <strong>1000 токенов достижений</strong>.
+                </p>
+                <p class="modal-text" style="color: var(--text-muted); font-size: 0.9em;">
+                    У вас сейчас: <strong id="userTokens">500</strong> токенов
+                </p>
+                <div class="modal-actions">
+                    <button class="action-btn secondary" onclick="closeCreateRoomModal()" style="flex: 1;">
+                        Закрыть
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Навигация -->
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='lk2.html'">
+            <i class="fas fa-home"></i>
+            <div>Главная</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='library.html'">
+            <i class="fas fa-book"></i>
+            <div>Библиотека</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='friends.html'">
+            <i class="fas fa-users"></i>
+            <div>Друзья</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='messages.html'">
+            <i class="fas fa-comments"></i>
+            <div>Сообщения</div>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-door-open"></i>
+            <div>Комната</div>
+        </div>
+    </nav>
+
+    <script>
+        // Данные комнаты
+        const roomData = {
+            book: {
+                id: 1,
+                title: "1984",
+                author: "Джордж Оруэлл", 
+                cover: "assets/1984-cover.jpg"
+            },
+            members: [
+                {
+                    id: 1,
+                    name: "Гомер Симпсон",
+                    avatar: "foto/gomer.jpg",
+                    online: true,
+                    status: "Читает главу 3"
+                },
+                {
+                    id: 2,
+                    name: "Барни Гамбл", 
+                    avatar: "foto/barny.jpeg",
+                    online: true,
+                    status: "Обсуждает персонажей"
+                },
+                {
+                    id: 3,
+                    name: "Карл Карлсон",
+                    avatar: "foto/karl.png", 
+                    online: true,
+                    status: "Анализирует сюжет"
+                },
+                {
+                    id: 4,
+                    name: "Шеф Виггам",
+                    avatar: "foto/Viggam.jpg",
+                    online: false,
+                    status: "Был 2 ч назад"
+                },
+                {
+                    id: 5,
+                    name: "Ленни Леонард",
+                    avatar: "foto/lenny.jpg",
+                    online: false, 
+                    status: "Был 5 ч назад"
+                }
+            ],
+            messages: [
+                {
+                    id: 1,
+                    sender: "Гомер Симпсон",
+                    avatar: "foto/gomer.jpg",
+                    text: "Ммм... эта книга напоминает мне про пончики! 🍩 То есть, про то как правительство контролирует все!",
+                    time: "14:20",
+                    incoming: true
+                },
+                {
+                    id: 2, 
+                    sender: "Барни Гамбл",
+                    avatar: "foto/barny.jpeg",
+                    text: "Бурп... а мне нравится как главный герой борется с системой! Надо бы и мне так... 🍻",
+                    time: "14:25",
+                    incoming: true
+                },
+                {
+                    id: 3,
+                    sender: "Карл Карлсон", 
+                    avatar: "foto/karl.png",
+                    text: "Интересно, можно ли применить методы из книги для улучшения работы на АЭС? 🤔",
+                    time: "14:30",
+                    incoming: true
+                },
+                {
+                    id: 4,
+                    sender: "Вы",
+                    avatar: "",
+                    text: "А как вам идея Большого Брата? Не кажется ли вам, что мы уже живем в чем-то похожем?",
+                    time: "14:35", 
+                    outgoing: true
+                }
+            ]
+        };
+
+        let userTokens = 500;
+
+        function goBack() {
+            window.location.href = 'library.html';
+        }
+
+        function showMembers() {
+            const sidebar = document.getElementById('membersSidebar');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('active');
+            }
+        }
+
+        function loadRoomData() {
+            // Загружаем информацию о книге
+            document.getElementById('roomBookTitle').textContent = `Обсуждение: ${roomData.book.title}`;
+            document.getElementById('roomBookCover').src = roomData.book.cover;
+            
+            // Загружаем участников
+            const membersList = document.getElementById('membersList');
+            const onlineCount = roomData.members.filter(member => member.online).length;
+            document.getElementById('roomMembersCount').textContent = `${onlineCount} участников онлайн`;
+            
+            membersList.innerHTML = '';
+            roomData.members.forEach(member => {
+                const memberItem = document.createElement('div');
+                memberItem.className = 'member-item';
+                
+                memberItem.innerHTML = `
+                    <div class="member-avatar">
+                        <img src="${member.avatar}" alt="${member.name}" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fas fa-user\" style=\"font-size: 1em;\"></i>
+                        ${member.online ? '<div class="member-online"></div>' : ''}
+                    </div>
+                    <div class="member-info">
+                        <h4 class="member-name">${member.name}</h4>
+                        <p class="member-status">${member.status}</p>
+                    </div>
+                `;
+                
+                membersList.appendChild(memberItem);
+            });
+            
+            // Загружаем сообщения
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            
+            roomData.messages.forEach(message => {
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${message.outgoing ? 'message-outgoing' : 'message-incoming'}`;
+                
+                if (message.outgoing) {
+                    messageEl.innerHTML = `
+                        <p class="message-text">${message.text}</p>
+                        <div class="message-time">${message.time}</div>
+                    `;
+                } else {
+                    messageEl.innerHTML = `
+                        <div class="message-header">
+                            <div class="message-avatar">
+                                <img src="${message.avatar}" alt="${message.sender}" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fas fa-user\" style=\"font-size: 0.7em;\"></i>
+                            </div>
+                            <span class="message-sender">${message.sender}</span>
+                        </div>
+                        <p class="message-text">${message.text}</p>
+                        <div class="message-time">${message.time}</div>
+                    `;
+                }
+                
+                chatMessages.appendChild(messageEl);
+            });
+            
+            // Прокручиваем вниз
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const now = new Date();
+            const time = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            // Добавляем сообщение
+            const newMessage = {
+                id: Date.now(),
+                sender: "Вы", 
+                avatar: "",
+                text: text,
+                time: time,
+                outgoing: true
+            };
+            
+            roomData.messages.push(newMessage);
+            
+            // Добавляем в интерфейс
+            const chatMessages = document.getElementById('chatMessages');
+            const messageEl = document.createElement('div');
+            messageEl.className = 'message message-outgoing';
+            messageEl.innerHTML = `
+                <p class="message-text">${text}</p>
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatMessages.appendChild(messageEl);
+            input.value = '';
+            
+            // Прокручиваем вниз
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Автоответ через 1-3 секунды
+            setTimeout(() => {
+                const randomMember = roomData.members[Math.floor(Math.random() * roomData.members.length)];
+                const replies = [
+                    "Интересная мысль!",
+                    "Полностью согласен!",
+                    "А я думаю иначе...",
+                    "Хороший вопрос!",
+                    "Мне тоже это показалось важным!",
+                    "Давайте обсудим это подробнее!",
+                    "Интересно, а что думают другие?",
+                    "Я как раз об этом хотел сказать!",
+                    "Отличное наблюдение!",
+                    "А можно пример из книги?"
+                ];
+                
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                const replyTime = `${now.getHours()}:${(now.getMinutes() + 1).toString().padStart(2, '0')}`;
+                
+                const replyMessage = {
+                    id: Date.now() + 1,
+                    sender: randomMember.name,
+                    avatar: randomMember.avatar,
+                    text: randomReply,
+                    time: replyTime,
+                    incoming: true
+                };
+                
+                roomData.messages.push(replyMessage);
+                
+                const replyEl = document.createElement('div');
+                replyEl.className = 'message message-incoming';
+                replyEl.innerHTML = `
+                    <div class="message-header">
+                        <div class="message-avatar">
+                            <img src="${randomMember.avatar}" alt="${randomMember.name}" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fas fa-user\" style=\"font-size: 0.7em;\"></i>
+                        </div>
+                        <span class="message-sender">${randomMember.name}</span>
+                    </div>
+                    <p class="message-text">${randomReply}</p>
+                    <div class="message-time">${replyTime}</div>
+                `;
+                
+                chatMessages.appendChild(replyEl);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+            }, 1000 + Math.random() * 2000);
+        }
+
+        function createNewRoom() {
+            document.getElementById('userTokens').textContent = userTokens;
+            document.getElementById('createRoomModal').classList.add('active');
+        }
+
+        function closeCreateRoomModal() {
+            document.getElementById('createRoomModal').classList.remove('active');
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRoomData();
+            
+            // Авторазмер textarea
+            const input = document.getElementById('messageInput');
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+            
+            // Отправка по Enter
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Получаем параметр книги из URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookId = urlParams.get('book');
+            if (bookId) {
+                // Здесь можно загрузить данные конкретной книги
+                console.log('Загружаем комнату для книги:', bookId);
+            }
+        });
+    </script>
+</body>
+</html>

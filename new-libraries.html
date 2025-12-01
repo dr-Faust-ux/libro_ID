@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Новые библиотеки - LibroID" />
+    <title>Новые библиотеки - LibroID</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #64a19d;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-light: #ffffff;
+            --text-muted: #cccccc;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .library-wrapper {
+            display: flex;
+            height: 100vh;
+            padding-bottom: 60px;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: var(--card-bg);
+            border-right: 1px solid #3d3d3d;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 100;
+            position: relative;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #3d3d3d;
+        }
+        
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .back-btn, .toggle-sidebar {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .back-btn:hover, .toggle-sidebar:hover {
+            background: #4a7c79;
+        }
+        
+        .page-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .search-box {
+            background: #3d3d3d;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 15px;
+            color: var(--text-light);
+            width: 100%;
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            background: #4a4a4a;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+        
+        .nav-section {
+            margin-bottom: 30px;
+        }
+        
+        .nav-title {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 15px 20px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: #3d3d3d;
+            border-left-color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--dark-bg);
+            min-width: 0;
+        }
+        
+        .content-header {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-bottom: 1px solid #3d3d3d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        
+        .sync-btn, .add-friend-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sync-btn:hover, .add-friend-btn:hover {
+            background: #4a7c79;
+            transform: scale(1.05);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .friends-list {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .friend-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .friend-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .friend-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #64a19d, #4a7c79);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        
+        .friend-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .friend-info {
+            flex: 1;
+        }
+        
+        .friend-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin: 0 0 5px 0;
+        }
+        
+        .friend-id {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            margin: 0;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .friend-id:hover {
+            color: var(--primary-color);
+        }
+        
+        .friend-books {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #3d3d3d;
+        }
+        
+        .friend-books.active {
+            display: block;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .book-card {
+            background: #3d3d3d;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--primary-color);
+        }
+        
+        .book-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .book-cover {
+            width: 80px;
+            height: 120px;
+            border-radius: 6px;
+            margin: 0 auto 8px;
+            background: linear-gradient(135deg, #64a19d, #4a7c79);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .book-title {
+            font-weight: 600;
+            font-size: 0.85em;
+            margin: 0;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--card-bg);
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            padding: 0;
+            z-index: 10001;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #3d3d3d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: var(--primary-color);
+            background: rgba(100, 161, 157, 0.1);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-input {
+            background: #3d3d3d;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 15px;
+            color: var(--text-light);
+            width: 100%;
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            background: #4a4a4a;
+        }
+        
+        .submit-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background: #4a7c79;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            border-top: 2px solid var(--primary-color);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8em;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 1.2em;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1000;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .toggle-sidebar {
+                display: flex;
+            }
+            
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            
+            .sidebar-overlay.active {
+                display: block;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .sync-btn, .add-friend-btn {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            
+            .books-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 10px;
+            }
+            
+            .book-cover {
+                width: 70px;
+                height: 100px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .toggle-sidebar {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="library-wrapper">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="header-top">
+                    <button class="back-btn" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h1 class="page-title">Библиотеки</h1>
+                </div>
+                <input type="text" class="search-box" id="searchBox" placeholder="Поиск по друзьям..." onkeyup="searchFriends()">
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-title">Мои библиотеки</h3>
+                    <div class="nav-item" onclick="window.location.href='library.html'">
+                        <i class="fas fa-book"></i>
+                        <span>Моя библиотека</span>
+                    </div>
+                    <div class="nav-item active">
+                        <i class="fas fa-plus"></i>
+                        <span>Новые библиотеки</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars" id="sidebarIcon"></i>
+                </button>
+                <div class="header-actions">
+                    <button class="sync-btn" onclick="syncLibraries()">
+                        <i class="fas fa-sync-alt"></i> Синхронизировать
+                    </button>
+                    <button class="add-friend-btn" onclick="showAddFriendModal()">
+                        <i class="fas fa-plus"></i> Добавить друга
+                    </button>
+                </div>
+            </div>
+            
+            <div class="friends-list" id="friendsList">
+                <!-- Список друзей будет добавляться здесь -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="addFriendModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Добавить друга</h3>
+                <button class="close-btn" onclick="closeModal('addFriendModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">ID друга</label>
+                    <input type="text" class="form-input" id="friendIdInput" placeholder="Введите ID друга">
+                </div>
+                <button class="submit-btn" onclick="addFriend()">
+                    Добавить
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='lk2.html'">
+            <i class="fas fa-home"></i>
+            <div>Главная</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='library.html'">
+            <i class="fas fa-book"></i>
+            <div>Библиотека</div>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-users"></i>
+            <div>Библиотеки</div>
+        </div>
+        <div class="nav-item" onclick="window.location.href='friends.html'">
+            <i class="fas fa-user-friends"></i>
+            <div>Друзья</div>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-user"></i>
+            <div>Профиль</div>
+        </div>
+    </nav>
+
+    <script>
+        // ДАННЫЕ С ДРУЗЬЯМИ ИЗ СИМПСОНОВ
+        const friendsData = [
+            {
+                id: "LIBRO_HOMER",
+                name: "Гомер Симпсон",
+                avatar: "foto/gomer.jpg",
+                books: [
+                    {
+                        id: 1,
+                        title: "1984",
+                        author: "Джордж Оруэлл",
+                        cover: "assets/1984-cover.jpg"
+                    },
+                    {
+                        id: 16,
+                        title: "Поваренная книга",
+                        author: "Шеф-повар",
+                        cover: "assets/Война и мир.jpg"
+                    },
+                    {
+                        id: 17,
+                        title: "История пончиков",
+                        author: "Пончиковый эксперт",
+                        cover: "assets/Мастер и Маргарита.jpg"
+                    }
+                ]
+            },
+            {
+                id: "LIBRO_BARNY", 
+                name: "Барни Гамбл",
+                avatar: "foto/barny.jpeg",
+                books: [
+                    {
+                        id: 2,
+                        title: "Мастер и Маргарита",
+                        author: "Михаил Булгаков",
+                        cover: "assets/Мастер и Маргарита.jpg"
+                    },
+                    {
+                        id: 19,
+                        title: "История пивоварения",
+                        author: "Пивной сомелье",
+                        cover: "assets/Преступление и наказание.jpg"
+                    }
+                ]
+            },
+            {
+                id: "LIBRO_KARL",
+                name: "Карл Карлсон", 
+                avatar: "foto/karl.png",
+                books: [
+                    {
+                        id: 3,
+                        title: "Преступление и наказание",
+                        author: "Фёдор Достоевский",
+                        cover: "assets/Преступление и наказание.jpg"
+                    },
+                    {
+                        id: 21,
+                        title: "Ядерная физика для чайников",
+                        author: "Профессор Финк",
+                        cover: "assets/1984-cover.jpg"
+                    }
+                ]
+            },
+            {
+                id: "LIBRO_VIGGAM",
+                name: "Виггам",
+                avatar: "foto/Viggam.jpg", 
+                books: [
+                    {
+                        id: 4,
+                        title: "Три товарища",
+                        author: "Эрих Мария Ремарк",
+                        cover: "assets/Три товарища.jpg"
+                    },
+                    {
+                        id: 23,
+                        title: "Уголовный кодекс",
+                        author: "Юридический эксперт",
+                        cover: "assets/Анна Каренина.jpg"
+                    }
+                ]
+            },
+            {
+                id: "LIBRO_LENNY",
+                name: "Ленни Леонард",
+                avatar: "foto/lenny.jpg",
+                books: [
+                    {
+                        id: 5,
+                        title: "Маленький принц", 
+                        author: "Антуан де Сент-Экзюпери",
+                        cover: "assets/Маленький принц.jpg"
+                    }
+                ]
+            },
+            {
+                id: "LIBRO_KRISTY", 
+                name: "Клоун Красти",
+                avatar: "foto/krusty.jpg",
+                books: [
+                    {
+                        id: 6,
+                        title: "Сто лет одиночества",
+                        author: "Габриэль Гарсиа Маркес", 
+                        cover: "assets/Сто лет одиночества.jpg"
+                    }
+                ]
+            }
+        ];
+
+        const myBooks = [
+            { id: 1, title: "1984", author: "Джордж Оруэлл" },
+            { id: 2, title: "Мастер и Маргарита", author: "Михаил Булгаков" },
+            { id: 3, title: "Преступление и наказание", author: "Фёдор Достоевский" },
+            { id: 4, title: "Три товарища", author: "Эрих Мария Ремарк" },
+            { id: 5, title: "Маленький принц", author: "Антуан де Сент-Экзюпери" },
+            { id: 6, title: "Сто лет одиночества", author: "Габриэль Гарсиа Маркес" }
+        ];
+
+        let currentFriends = JSON.parse(localStorage.getItem('currentFriends')) || [...friendsData];
+
+        function goBack() {
+            window.location.href = 'lk2.html';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const icon = document.getElementById('sidebarIcon');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            if (sidebar.classList.contains('active')) {
+                icon.className = 'fas fa-times';
+            } else {
+                icon.className = 'fas fa-bars';
+            }
+        }
+
+        function loadFriends() {
+            const friendsList = document.getElementById('friendsList');
+            friendsList.innerHTML = '';
+
+            currentFriends.forEach(friend => {
+                const friendCard = document.createElement('div');
+                friendCard.className = 'friend-card';
+                
+                friendCard.innerHTML = `
+                    <div class="friend-avatar">
+                        <img src="${friend.avatar}" alt="${friend.name}" onerror="this.src='https://via.placeholder.com/60/64a19d/ffffff?text=U'">
+                    </div>
+                    <div class="friend-info">
+                        <h3 class="friend-name">${friend.name}</h3>
+                        <p class="friend-id" onclick="showFriendBooks('${friend.id}')">
+                            ID: ${friend.id} <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                        </p>
+                    </div>
+                    <div class="friend-books" id="books-${friend.id}">
+                        <h4 style="margin-bottom: 15px;">Библиотека ${friend.name}:</h4>
+                        <div class="books-grid">
+                            ${friend.books.map(book => `
+                                <div class="book-card">
+                                    <div class="book-cover">
+                                        <img src="${book.cover}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/80x120/64a19d/ffffff?text=Cover'">
+                                    </div>
+                                    <h5 class="book-title">${book.title}</h5>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                friendsList.appendChild(friendCard);
+            });
+        }
+
+        function showFriendBooks(friendId) {
+            const booksSection = document.getElementById(`books-${friendId}`);
+            const isActive = booksSection.classList.contains('active');
+            
+            document.querySelectorAll('.friend-books').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            if (!isActive) {
+                booksSection.classList.add('active');
+            }
+        }
+
+        function searchFriends() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const friendsList = document.getElementById('friendsList');
+            
+            const filteredFriends = currentFriends.filter(friend => 
+                friend.name.toLowerCase().includes(searchTerm) || 
+                friend.id.toLowerCase().includes(searchTerm)
+            );
+
+            friendsList.innerHTML = '';
+            filteredFriends.forEach(friend => {
+                const friendCard = document.createElement('div');
+                friendCard.className = 'friend-card';
+                
+                friendCard.innerHTML = `
+                    <div class="friend-avatar">
+                        <img src="${friend.avatar}" alt="${friend.name}" onerror="this.src='https://via.placeholder.com/60/64a19d/ffffff?text=U'">
+                    </div>
+                    <div class="friend-info">
+                        <h3 class="friend-name">${friend.name}</h3>
+                        <p class="friend-id" onclick="showFriendBooks('${friend.id}')">
+                            ID: ${friend.id} <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                        </p>
+                    </div>
+                    <div class="friend-books" id="books-${friend.id}">
+                        <h4 style="margin-bottom: 15px;">Библиотека ${friend.name}:</h4>
+                        <div class="books-grid">
+                            ${friend.books.map(book => `
+                                <div class="book-card">
+                                    <div class="book-cover">
+                                        <img src="${book.cover}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/80x120/64a19d/ffffff?text=Cover'">
+                                    </div>
+                                    <h5 class="book-title">${book.title}</h5>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                friendsList.appendChild(friendCard);
+            });
+        }
+
+        function syncLibraries() {
+            currentFriends = currentFriends.map(friend => {
+                const filteredBooks = friend.books.filter(book => 
+                    !myBooks.some(myBook => myBook.title === book.title)
+                );
+                
+                return {
+                    ...friend,
+                    books: filteredBooks
+                };
+            });
+            
+            localStorage.setItem('currentFriends', JSON.stringify(currentFriends));
+            loadFriends();
+            alert('Библиотеки синхронизированы! Повторяющиеся книги удалены.');
+        }
+
+        function showAddFriendModal() {
+            const modal = document.getElementById('addFriendModal');
+            const modalContent = modal.querySelector('.modal');
+            
+            modalContent.style.cssText = `
+                background: #2d2d2d;
+                border-radius: 12px;
+                max-width: 400px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+                position: relative;
+                opacity: 1;
+                visibility: visible;
+                display: block;
+                transform: scale(1);
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function addFriend() {
+            const friendId = document.getElementById('friendIdInput').value;
+            
+            if (!friendId) {
+                alert('Введите ID друга');
+                return;
+            }
+            
+            alert(`Запрос на добавление друга с ID: ${friendId} отправлен!`);
+            closeModal('addFriendModal');
+            document.getElementById('friendIdInput').value = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+            
+            loadFriends();
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                const icon = document.getElementById('sidebarIcon');
+                
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                icon.className = 'fas fa-bars';
+            }
+        });
+    </script>
+</body>
+</html>
